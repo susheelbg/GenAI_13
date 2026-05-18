@@ -47,10 +47,20 @@ class Book(BaseModel):
     author:str
     year:int
 
-@app.post('/book')
-def add_book(book:Book):
-    new_books=book.model_dump()
-    books.append(new_books)    
+@app.post('/book', status_code=status.HTTP_201_CREATED)
+def add_book(book: Book):
+
+    for b in books:
+        if b['id'] == book.id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail='Book ID already exists'
+            )
+
+    new_book = book.model_dump()
+    books.append(new_book)
+
+    return new_book  
 
 class Bookupdate(BaseModel):
       title:str   
@@ -74,3 +84,4 @@ def delete_book(id:int):
             books.remove(b)
             return {'message':'book deleted successfully'}
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='book not found')
+
